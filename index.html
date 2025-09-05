@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Caracteres Unicode</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        #inputText {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        #inputText:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+
+        .btn-clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(238, 90, 36, 0.3);
+        }
+
+        .results-section {
+            padding: 30px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .result-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            border-color: #4facfe;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .copy-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.8;
+        }
+
+        .copy-btn:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: linear-gradient(135deg, #55a3ff 0%, #003d82 100%);
+            animation: pulse 0.6s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1.05); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1.05); }
+        }
+
+        .result-text {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            line-height: 1.5;
+            word-break: break-all;
+            min-height: 60px;
+            border: 2px dashed #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .result-text:hover {
+            background: #e9ecef;
+        }
+
+        .result-text.empty {
+            color: #adb5bd;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>✨ Conversor de Letras y Fuentes Online Gratis</h1>
+        <p>
+            Cambia el <strong>tipo de letras</strong>, genera <em>fuentes originales</em> y transforma tu texto en 
+            <strong>caracteres Unicode</strong> únicos. Ideal para usar en <em>Instagram, TikTok, WhatsApp</em> o cualquier red social.
+        </p>
+    </div>
+    
+    <div class="input-section">
+        <div class="input-container">
+            <textarea id="inputText" placeholder="Escribe aquí tu texto para transformarlo..."></textarea>
+        </div>
+        <div class="buttons">
+            <button class="btn btn-clear" onclick="clearText()">🗑️ Limpiar Texto</button>
+        </div>
+    </div>
+    
+    <div class="results-section">
+        <div class="results-grid" id="resultsGrid">
+            <!-- Los resultados se generarán aquí -->
+        </div>
+    </div>
+</div>
+
+
+    <script>
+        // Mapas de caracteres para cada estilo
+        const characterMaps = {
+            cyberMap: {
+                'A': '₳', 'B': '฿', 'C': '₵', 'D': 'Đ', 'E': 'Ɇ', 'F': '₣', 'G': '₲', 'H': 'Ⱨ',
+                'I': 'ł', 'J': 'J', 'K': '₭', 'L': 'Ⱡ', 'M': '₥', 'N': '₦', 'O': 'Ø', 'P': '₱',
+                'Q': 'Q', 'R': 'Ɽ', 'S': '₴', 'T': '₮', 'U': 'Ʉ', 'V': 'V', 'W': '₩', 'X': 'Ӿ',
+                'Y': 'Ɏ', 'Z': 'Ⱬ', 'a': '₳', 'b': '฿', 'c': '₵', 'd': 'đ', 'e': 'ɇ', 'f': '₣',
+                'g': '₲', 'h': 'ⱨ', 'i': 'ł', 'j': 'j', 'k': '₭', 'l': 'ⱡ', 'm': '₥', 'n': '₦',
+                'o': 'ø', 'p': '₱', 'q': 'q', 'r': 'ɽ', 's': '₴', 't': '₮', 'u': 'ʉ', 'v': 'v',
+                'w': '₩', 'x': 'ӿ', 'y': 'ɏ', 'z': 'ⱬ'
+            },
+            circleMap: {
+                'A': 'Ⓐ', 'B': 'Ⓑ', 'C': 'Ⓒ', 'D': 'Ⓓ', 'E': 'Ⓔ', 'F': 'Ⓕ', 'G': 'Ⓖ', 'H': 'Ⓗ',
+                'I': 'Ⓘ', 'J': 'Ⓙ', 'K': 'Ⓚ', 'L': 'Ⓛ', 'M': 'Ⓜ', 'N': 'Ⓝ', 'O': 'Ⓞ', 'P': 'Ⓟ',
+                'Q': 'Ⓠ', 'R': 'Ⓡ', 'S': 'Ⓢ', 'T': 'Ⓣ', 'U': 'Ⓤ', 'V': 'Ⓥ', 'W': 'Ⓦ', 'X': 'Ⓧ',
+                'Y': 'Ⓨ', 'Z': 'Ⓩ', 'a': 'ⓐ', 'b': 'ⓑ', 'c': 'ⓒ', 'd': 'ⓓ', 'e': 'ⓔ', 'f': 'ⓕ',
+                'g': 'ⓖ', 'h': 'ⓗ', 'i': 'ⓘ', 'j': 'ⓙ', 'k': 'ⓚ', 'l': 'ⓛ', 'm': 'ⓜ', 'n': 'ⓝ',
+                'o': 'ⓞ', 'p': 'ⓟ', 'q': 'ⓠ', 'r': 'ⓡ', 's': 'ⓢ', 't': 'ⓣ', 'u': 'ⓤ', 'v': 'ⓥ',
+                'w': 'ⓦ', 'x': 'ⓧ', 'y': 'ⓨ', 'z': 'ⓩ', '0': '⓪', '1': '①', '2': '②', '3': '③',
+                '4': '④', '5': '⑤', '6': '⑥', '7': '⑦', '8': '⑧', '9': '⑨'
+            },
+            smallCapsMap: {
+                'a': 'ᴀ', 'b': 'ʙ', 'c': 'ᴄ', 'd': 'ᴅ', 'e': 'ᴇ', 'f': 'ꜰ', 'g': 'ɢ', 'h': 'ʜ',
+                'i': 'ɪ', 'j': 'ᴊ', 'k': 'ᴋ', 'l': 'ʟ', 'm': 'ᴍ', 'n': 'ɴ', 'o': 'ᴏ', 'p': 'ᴘ',
+                'q': 'ǫ', 'r': 'ʀ', 's': 's', 't': 'ᴛ', 'u': 'ᴜ', 'v': 'ᴠ', 'w': 'ᴡ', 'x': 'x',
+                'y': 'ʏ', 'z': 'ᴢ'
+            },
+            asianMap: {
+                'A': 'ﾑ', 'B': '乃', 'C': 'ㄷ', 'D': 'り', 'E': '乇', 'F': 'ｷ', 'G': 'ﾠ', 'H': 'ん',
+                'I': 'ｲ', 'J': 'ﾌ', 'K': 'ｷ', 'L': 'ﾚ', 'M': 'ﾶ', 'N': '刀', 'O': 'の', 'P': 'ｱ',
+                'Q': 'ｷ', 'R': '尺', 'S': '丂', 'T': 'ｲ', 'U': 'ひ', 'V': 'ν', 'W': 'W', 'X': 'メ',
+                'Y': 'ﾘ', 'Z': '乙', 'a': 'ﾑ', 'b': '乃', 'c': 'ㄷ', 'd': 'り', 'e': '乇', 'f': 'ｷ',
+                'g': 'ﾠ', 'h': 'ん', 'i': 'ｲ', 'j': 'ﾌ', 'k': 'ｷ', 'l': 'ﾚ', 'm': 'ﾶ', 'n': '刀',
+                'o': 'の', 'p': 'ｱ', 'q': 'ｷ', 'r': '尺', 's': '丂', 't': 'ｲ', 'u': 'ひ', 'v': 'ν',
+                'w': 'W', 'x': 'メ', 'y': 'ﾘ', 'z': '乙'
+            },
+            runicMap: {
+                'A': 'ᚨ', 'B': 'ᛒ', 'C': 'ᚲ', 'D': 'ᛞ', 'E': 'ᛖ', 'F': 'ᚠ', 'G': 'ᚷ', 'H': 'ᚺ',
+                'I': 'ᛁ', 'J': 'ᛃ', 'K': 'ᚲ', 'L': 'ᛚ', 'M': 'ᛗ', 'N': 'ᚾ', 'O': 'ᛟ', 'P': 'ᛈ',
+                'Q': 'ᚲ', 'R': 'ᚱ', 'S': 'ᛊ', 'T': 'ᛏ', 'U': 'ᚢ', 'V': 'ᚢ', 'W': 'ᚹ', 'X': 'ᛉ',
+                'Y': 'ᛃ', 'Z': 'ᛉ', 'a': 'ᚨ', 'b': 'ᛒ', 'c': 'ᚲ', 'd': 'ᛞ', 'e': 'ᛖ', 'f': 'ᚠ',
+                'g': 'ᚷ', 'h': 'ᚺ', 'i': 'ᛁ', 'j': 'ᛃ', 'k': 'ᚲ', 'l': 'ᛚ', 'm': 'ᛗ', 'n': 'ᚾ',
+                'o': 'ᛟ', 'p': 'ᛈ', 'q': 'ᚲ', 'r': 'ᚱ', 's': 'ᛊ', 't': 'ᛏ', 'u': 'ᚢ', 'v': 'ᚢ',
+                'w': 'ᚹ', 'x': 'ᛉ', 'y': 'ᛃ', 'z': 'ᛉ'
+            },
+            gothicMap: {
+                'A': '𝔄', 'B': '𝔅', 'C': 'ℭ', 'D': '𝔇', 'E': '𝔈', 'F': '𝔉', 'G': '𝔊', 'H': 'ℌ',
+                'I': 'ℑ', 'J': '𝔍', 'K': '𝔎', 'L': '𝔏', 'M': '𝔐', 'N': '𝔑', 'O': '𝔒', 'P': '𝔓',
+                'Q': '𝔔', 'R': 'ℜ', 'S': '𝔖', 'T': '𝔗', 'U': '𝔘', 'V': '𝔙', 'W': '𝔚', 'X': '𝔛',
+                'Y': '𝔜', 'Z': 'ℨ', 'a': '𝔞', 'b': '𝔟', 'c': '𝔠', 'd': '𝔡', 'e': '𝔢', 'f': '𝔣',
+                'g': '𝔤', 'h': '𝔥', 'i': '𝔦', 'j': '𝔧', 'k': '𝔨', 'l': '𝔩', 'm': '𝔪', 'n': '𝔫',
+                'o': '𝔬', 'p': '𝔭', 'q': '𝔮', 'r': '𝔯', 's': '𝔰', 't': '𝔱', 'u': '𝔲', 'v': '𝔳',
+                'w': '𝔴', 'x': '𝔵', 'y': '𝔶', 'z': '𝔷'
+            }
+        };
+
+        // Función principal de transformación
+        function transformText(text, style) {
+            if (!text) return '';
+            
+            let result = '';
+            
+            for (let char of text) {
+                let transformedChar = char;
+                
+                switch(style) {
+                    case 'Matemática Normal':
+                        if (char >= 'A' && char <= 'Z') {
+                            transformedChar = String.fromCodePoint(0x1D400 + char.charCodeAt(0) - 65);
+                        } else if (char >= 'a' && char <= 'z') {
+                            transformedChar = String.fromCodePoint(0x1D41A + char.charCodeAt(0) - 97);
+                        } else if (char >= '0' && char <= '9') {
+                            transformedChar = String.fromCodePoint(0x1D7CE + char.charCodeAt(0) - 48);
+                        }
+                        break;
+                        
+                    case 'Negrita Matemática':
+                        if (char >= 'A' && char <= 'Z') {
+                            transformedChar = String.fromCodePoint(0x1D400 + char.charCodeAt(0) - 65);
+                        } else if (char >= 'a' && char <= 'z') {
+                            transformedChar = String.fromCodePoint(0x1D41A + char.charCodeAt(0) - 97);
+                        } else if (char >= '0' && char <= '9') {
+                            transformedChar = String.fromCodePoint(0x1D7CE + char.charCodeAt(0) - 48);
+                        }
+                        break;
+                        
+                    case 'Cursiva Matemática':
+                        if (char >= 'A' && char <= 'Z') {
+                            transformedChar = String.fromCodePoint(0x1D434 + char.charCodeAt(0) - 65);
+                        } else if (char >= 'a' && char <= 'z') {
+                            transformedChar = String.fromCodePoint(0x1D44E + char.charCodeAt(0) - 97);
+                        }
+                        break;
+                        
+                    case 'Bold Cursiva Matemática':
+                        if (char >= 'A' && char <= 'Z') {
+                            transformedChar = String.fromCodePoint(0x1D468 + char.charCodeAt(0) - 65);
+                        } else if (char >= 'a' && char <= 'z') {
+                            transformedChar = String.fromCodePoint(0x1D482 + char.charCodeAt(0) - 97);
+                        }
+                        break;
+                        
+                    case 'Sans-serif Matemático':
+                        if (char >= 'A' && char <= 'Z') {
+                            transformedChar = String.fromCodePoint(0x1D5A0 + char.charCodeAt(0) - 65);
+                        } else if (char >= 'a' && char <= 'z') {
+                            transformedChar = String.fromCodePoint(0x1D5BA + char.charCodeAt(0) - 97);
+                        } else if (char >= '0' && char <= '9') {
+                            transformedChar = String.fromCodePoint(0x1D7E2 + char.charCodeAt(0) - 48);
+                        }
+                        break;
+                        
+                    case 'Sans-serif Bold Matemático':
+                        if (char >= 'A' && char <= 'Z') {
+                            transformedChar = String.fromCodePoint(0x1D5D4 + char.charCodeAt(0) - 65);
+                        } else if (char >= 'a' && char <= 'z') {
+                            transformedChar = String.fromCodePoint(0x1D5EE + char.charCodeAt(0) - 97);
+                        } else if (char >= '0' && char <= '9') {
+                            transformedChar = String.fromCodePoint(0x1D7EC + char.charCodeAt(0) - 48);
+                        }
+                        break;
+                        
+                    case 'Sans-serif Cursiva Matemático':
+                        if (char >= 'A' && char <= 'Z') {
+                            transformedChar = String.fromCodePoint(0x1D608 + char.charCodeAt(0) - 65);
+                        } else if (char >= 'a' && char <= 'z') {
+                            transformedChar = String.fromCodePoint(0x1D622 + char.charCodeAt(0) - 97);
+                        }
+                        break;
+                        
+                    case 'Sans-serif Bold Cursiva Matemático':
+                        if (char >= 'A' && char <= 'Z') {
+                            transformedChar = String.fromCodePoint(0x1D63C + char.charCodeAt(0) - 65);
+                        } else if (char >= 'a' && char <= 'z') {
+                            transformedChar = String.fromCodePoint(0x1D656 + char.charCodeAt(0) - 97);
+                        }
+                        break;
+                        
+                    case 'Monospace Matemático':
+                        if (char >= 'A' && char <= 'Z') {
+                            transformedChar = String.fromCodePoint(0x1D670 + char.charCodeAt(0) - 65);
+                        } else if (char >= 'a' && char <= 'z') {
+                            transformedChar = String.fromCodePoint(0x1D68A + char.charCodeAt(0) - 97);
+                        } else if (char >= '0' && char <= '9') {
+                            transformedChar = String.fromCodePoint(0x1D7F6 + char.charCodeAt(0) - 48);
+                        }
+                        break;
+                        
+                    case 'Texto Subrayado':
+                        transformedChar = char + '\u0332';
+                        break;
+                        
+                    case 'Texto Encerrado':
+                        transformedChar = '[' + char + ']';
+                        break;
+                        
+                    case 'Círculos':
+                        transformedChar = characterMaps.circleMap[char] || char;
+                        break;
+                        
+                    case 'Cuadrados':
+                        const squareMap = {
+                            'A': '🄰', 'B': '🄱', 'C': '🄲', 'D': '🄳', 'E': '🄴', 'F': '🄵', 'G': '🄶', 'H': '🄷',
+                            'I': '🄸', 'J': '🄹', 'K': '🄺', 'L': '🄻', 'M': '🄼', 'N': '🄽', 'O': '🄾', 'P': '🄿',
+                            'Q': '🅀', 'R': '🅁', 'S': '🅂', 'T': '🅃', 'U': '🅄', 'V': '🅅', 'W': '🅆', 'X': '🅇',
+                            'Y': '🅈', 'Z': '🅉', 'a': '🄰', 'b': '🄱', 'c': '🄲', 'd': '🄳', 'e': '🄴', 'f': '🄵'
+                        };
+                        transformedChar = squareMap[char] || char;
+                        break;
+                        
+                    case 'Pequeñas Mayúsculas':
+                        transformedChar = characterMaps.smallCapsMap[char.toLowerCase()] || char;
+                        break;
+                        
+                    case 'Texto Asiático/Japonés':
+                        transformedChar = characterMaps.asianMap[char] || char;
+                        break;
+                        
+                    case 'Texto Rúnico':
+                        transformedChar = characterMaps.runicMap[char] || char;
+                        break;
+                        
+                    case 'Texto Cyber/Futurista':
+                        transformedChar = characterMaps.cyberMap[char] || char;
+                        break;
+                        
+                    case 'Texto Gótico Medieval':
+                        transformedChar = characterMaps.gothicMap[char] || char;
+                        break;
+                        
+                    case 'Texto Retro/Wave':
+                        if (char !== ' ') {
+                            transformedChar = '▓' + char + '▓';
+                        }
+                        break;
+                        
+                    case 'Texto con Estrellas':
+                        if (char !== ' ') {
+                            transformedChar = '★' + char + '★';
+                        }
+                        break;
+                        
+                    case 'Texto con Corazones':
+                        if (char !== ' ') {
+                            transformedChar = '♡' + char + '♡';
+                        }
+                        break;
+                }
+                
+                result += transformedChar;
+            }
+            
+            return result;
+        }
+
+        // Generar resultados
+        function generateResults() {
+            const inputText = document.getElementById('inputText').value;
+            const resultsGrid = document.getElementById('resultsGrid');
+            
+            const styles = [
+                'Negrita Matemática',
+                'Cursiva Matemática', 
+                'Sans-serif Matemático',
+                'Monospace Matemático',
+                'Texto Subrayado',
+                'Texto Encerrado',
+                'Círculos',
+                'Cuadrados',
+                'Pequeñas Mayúsculas',
+                'Texto Asiático/Japonés',
+                'Texto Rúnico',
+                'Texto Cyber/Futurista',
+                'Texto Gótico Medieval',
+                'Texto Retro/Wave',
+                'Texto con Estrellas',
+                'Texto con Corazones'
+            ];
+
+            resultsGrid.innerHTML = '';
+            
+            styles.forEach(styleName => {
+                const resultCard = document.createElement('div');
+                resultCard.className = 'result-card';
+                
+                const transformedText = inputText ? transformText(inputText, styleName) : '';
+                
+                resultCard.innerHTML = `
+                    <div class="result-header">
+                        <div class="result-title">${styleName}</div>
+                        <button class="copy-btn" onclick="copyToClipboard(this, \`${transformedText.replace(/`/g, '\\`')}\`)">
+                            📋 Copiar
+                        </button>
+                    </div>
+                    <div class="result-text ${!transformedText ? 'empty' : ''}">
+                        ${transformedText || 'Ingresa texto para ver la transformación...'}
+                    </div>
+                `;
+                
+                resultsGrid.appendChild(resultCard);
+            });
+        }
+
+        // Copiar al portapapeles
+        function copyToClipboard(button, text) {
+            if (!text || text === 'Ingresa texto para ver la transformación...') {
+                return;
+            }
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = button.textContent;
+                    button.textContent = '✅ ¡Copiado!';
+                    button.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.classList.remove('copied');
+                    }, 2000);
+                }).catch(() => {
+                    fallbackCopy(button, text);
+                });
+            } else {
+                fallbackCopy(button, text);
+            }
+        }
+
+        function fallbackCopy(button, text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                button.textContent = '✅ ¡Copiado!';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = '📋 Copiar';
+                    button.classList.remove('copied');
+                }, 2000);
+            } catch (err) {
+                button.textContent = '❌ Error';
+                setTimeout(() => {
+                    button.textContent = '📋 Copiar';
+                }, 2000);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // Limpiar texto
+        function clearText() {
+            document.getElementById('inputText').value = '';
+            generateResults();
+            document.getElementById('inputText').focus();
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputText = document.getElementById('inputText');
+            inputText.addEventListener('input', generateResults);
+            inputText.addEventListener('paste', function() {
+                setTimeout(generateResults, 10);
+            });
+            
+            // Generar resultados iniciales
+            generateResults();
+        });
+    </script>
+
+    <!-- Container SEO Antiguo -->
+    <div class="seo-container" style="max-width:1000px; margin:40px auto; background:#fff; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.08); padding:30px; line-height:1.8; color:#333;">
+        <h2 style="font-size:1.8rem; margin-bottom:20px; text-align:center;">Conversor de Letras, Fuentes y Caracteres Especiales</h2>
+        <p>
+            Nuestro <strong>conversor de letras online</strong> es una herramienta gratuita diseñada para transformar tu texto en múltiples estilos únicos y creativos. 
+            Aquí podrás <em>cambiar el tipo de letras</em>, generar <strong>fuentes especiales</strong> y añadir <strong>caracteres Unicode</strong> que no encontrarás en un teclado tradicional. 
+            Es ideal si buscas <strong>letras bonitas para Instagram</strong>, <strong>fuentes diferentes para TikTok</strong> o simplemente para destacar en títulos, comentarios, biografías y mensajes de WhatsApp o Facebook.
+        </p>
+        <h3 style="margin-top:25px; font-size:1.4rem;">¿Qué tipos de letras y fuentes ofrece?</h3>
+        <p>
+            Nuestro generador cuenta con una amplia variedad de estilos, como <strong>letras en negrita</strong>, <strong>cursiva matemática</strong>, 
+            <strong>fuentes sans-serif</strong>, <strong>texto monospace</strong>, <strong>subrayado</strong>, <strong>letras encerradas en círculos o cuadrados</strong>, 
+            <strong>pequeñas mayúsculas</strong>, <strong>estilos asiáticos/japoneses</strong>, <strong>texto rúnico</strong>, 
+            <strong>letras cyber futuristas</strong>, <strong>góticas medievales</strong>, y versiones decorativas como <em>texto con estrellas, corazones o estilo retro-wave</em>.
+        </p>
+        <h3 style="margin-top:25px; font-size:1.4rem;">¿Para qué puedo utilizar este conversor de letras?</h3>
+        <p>
+            Este conversor es perfecto para dar personalidad a tus publicaciones y perfiles en redes sociales. 
+            Muchos usuarios lo emplean para crear <strong>biografías llamativas en Instagram</strong>, nombres de usuario originales, 
+            <strong>mensajes destacados en WhatsApp</strong>, publicaciones creativas en <strong>TikTok, Facebook y Twitter</strong>, 
+            e incluso para títulos de blogs o presentaciones.  
+        </p>
+        <p>
+            Además, gracias a los <strong>caracteres Unicode</strong>, las fuentes generadas son compatibles en la mayoría de navegadores, sistemas operativos y aplicaciones de mensajería. 
+            Así, cualquier persona podrá ver tu texto tal y como lo has diseñado, sin importar desde dónde acceda.
+        </p>
+        <h3 style="margin-top:25px; font-size:1.4rem;">Ventajas de nuestro conversor</h3>
+        <ul style="margin-left:20px; margin-top:10px;">
+            <li>✔️ Herramienta gratuita y sin necesidad de registro.</li>
+            <li>✔️ Compatible con redes sociales y apps de mensajería.</li>
+            <li>✔️ Fácil de usar: escribe, copia y pega en segundos.</li>
+            <li>✔️ Gran variedad de estilos de letras y símbolos.</li>
+            <li>✔️ 100% online, funciona en ordenador y móvil.</li>
+        </ul>
+        <p style="margin-top:20px;">
+            Si buscas <strong>cambiar el tipo de letras</strong> de forma rápida y sencilla, este conversor es tu mejor opción. 
+            Explora todos los estilos disponibles y convierte tu texto en algo único con tan solo un clic. 
+            ¡Empieza ahora mismo a dar un toque creativo a tus palabras!
+        </p>
+    </div>
+
+   <!-- Sección FAQ con Acordeón -->
+<div class="faq-container" style="max-width:1000px; margin:40px auto; background:#fff; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.08); padding:30px; line-height:1.6; color:#333;">
+    <h2 style="font-size:1.8rem; margin-bottom:20px; text-align:center;">❓ Preguntas Frecuentes sobre el Conversor de Letras</h2>
+    
+    <div class="accordion">
+
+        <div class="accordion-item">
+            <button class="accordion-header">1. ¿Qué es un conversor de letras online?</button>
+            <div class="accordion-content">
+                <p>Es una herramienta que transforma tu texto en <strong>fuentes especiales, letras bonitas y caracteres Unicode</strong> que puedes copiar y pegar en cualquier aplicación o red social.</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">2. ¿Cómo puedo cambiar el tipo de letras?</button>
+            <div class="accordion-content">
+                <p>Solo escribe tu texto en el cuadro principal, selecciona el estilo que prefieras y copia el resultado en un clic.</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">3. ¿Es gratis este conversor de letras?</button>
+            <div class="accordion-content">
+                <p>Sí, nuestro generador de fuentes es completamente gratuito y no requiere registro ni descargas.</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">4. ¿Puedo usar estas letras en Instagram y TikTok?</button>
+            <div class="accordion-content">
+                <p>¡Claro! Muchos usuarios las utilizan en <strong>biografías, nombres de usuario, comentarios y publicaciones</strong> en redes sociales como Instagram, TikTok, Facebook y Twitter.</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">5. ¿Funciona en WhatsApp y otras apps de mensajería?</button>
+            <div class="accordion-content">
+                <p>Sí, puedes copiar y pegar el texto transformado en <strong>WhatsApp, Telegram, Messenger</strong> y cualquier aplicación que soporte Unicode.</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">6. ¿Qué estilos de fuentes ofrece el conversor?</button>
+            <div class="accordion-content">
+                <p>Dispones de estilos como <em>negrita, cursiva, sans-serif, monospace, gótico, rúnico, retro-wave, letras con corazones, estrellas, círculos y cuadrados</em>.</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">7. ¿Es seguro usar este conversor?</button>
+            <div class="accordion-content">
+                <p>Sí, el conversor funciona 100% online en tu navegador y no almacena tu información ni tus textos.</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">8. ¿Puedo usar estas letras en juegos?</button>
+            <div class="accordion-content">
+                <p>Sí, muchas plataformas de videojuegos aceptan caracteres Unicode, lo que te permite <strong>crear nombres de usuario únicos y personalizados</strong>.</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">9. ¿Qué dispositivos son compatibles?</button>
+            <div class="accordion-content">
+                <p>Funciona en <strong>móviles, tablets y ordenadores</strong>, ya que no necesitas descargar nada: es completamente responsive y online.</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">10. ¿Por qué algunas letras no se ven en ciertos dispositivos?</button>
+            <div class="accordion-content">
+                <p>Algunos estilos usan caracteres Unicode poco comunes. Si un dispositivo no los soporta, puede mostrarlos como cuadros vacíos, aunque en la mayoría de navegadores y móviles modernos funcionan perfectamente.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Estilos del acordeón -->
+<style>
+.accordion-item {
+    border-bottom: 1px solid #e9ecef;
+}
+.accordion-header {
+    width: 100%;
+    text-align: left;
+    padding: 15px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: none;
+    border: none;
+    outline: none;
+    transition: background 0.3s ease;
+}
+.accordion-header:hover {
+    background: #f8f9fa;
+}
+.accordion-content {
+    display: none;
+    padding: 0 15px 15px;
+    font-size: 0.95rem;
+    color: #555;
+}
+.accordion-item.active .accordion-content {
+    display: block;
+}
+</style>
+
+<!-- Script acordeón -->
+<script>
+document.querySelectorAll('.accordion-header').forEach(button => {
+    button.addEventListener('click', () => {
+        const item = button.parentElement;
+        item.classList.toggle('active');
+    });
+});
+</script>
+
+
+
+</body>
+</html>
